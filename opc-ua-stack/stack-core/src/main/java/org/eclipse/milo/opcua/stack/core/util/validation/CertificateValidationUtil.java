@@ -194,18 +194,14 @@ public class CertificateValidationUtil {
     if (!anchorIsEndEntity) {
       // anchorCert is an issuer; validate the rest of the certPath
       try {
-        CertPathValidator certPathValidator = CertPathValidator.getInstance("PKIX", "SUN");
+        CertPathValidator certPathValidator = CertPathValidator.getInstance("PKIX");
 
         PKIXParameters parameters = new PKIXParameters(Set.of(trustAnchor));
 
         parameters.addCertPathChecker(
             new OpcUaCertificateUsageChecker(certPath, validationChecks, endEntityIsClient));
 
-        try {
-          // Try to add our own custom revocation checker that can
-          // optionally suppress failures to locate the CRLs or allow
-          // certificates even if they've been revoked.
-
+        if (validationChecks.contains(ValidationCheck.REVOCATION)) {
           parameters.setRevocationEnabled(true);
 
           if (!crls.isEmpty()) {
@@ -213,33 +209,20 @@ public class CertificateValidationUtil {
                 CertStore.getInstance("Collection", new CollectionCertStoreParameters(crls)));
           }
 
-          parameters.addCertPathChecker(
-              new OpcUaCertificateRevocationChecker(
-                  certPath, trustAnchor, parameters, validationChecks));
-        } catch (Exception e) {
-          // Couldn't add our custom revocation checker, so use the
-          // default one. It's not as fine-grained as ours - it's
-          // either enabled or it isn't, and CRL location is allowed
-          // to fail, regardless of the REVOCATION_LIST_FOUND check.
+          var revocationOptions = new HashSet<PKIXRevocationChecker.Option>();
+          revocationOptions.add(PKIXRevocationChecker.Option.NO_FALLBACK);
+          revocationOptions.add(PKIXRevocationChecker.Option.PREFER_CRLS);
 
-          if (validationChecks.contains(ValidationCheck.REVOCATION)) {
-            parameters.setRevocationEnabled(true);
-
-            PKIXRevocationChecker pkixRevocationChecker =
-                (PKIXRevocationChecker) certPathValidator.getRevocationChecker();
-
-            pkixRevocationChecker.setOptions(
-                Set.of(
-                    PKIXRevocationChecker.Option.NO_FALLBACK,
-                    PKIXRevocationChecker.Option.PREFER_CRLS,
-                    PKIXRevocationChecker.Option.SOFT_FAIL));
-          } else {
-            parameters.setRevocationEnabled(false);
+          if (!validationChecks.contains(ValidationCheck.REVOCATION_LISTS)) {
+            revocationOptions.add(PKIXRevocationChecker.Option.SOFT_FAIL);
           }
 
-          LOGGER.warn(
-              "Failed to add custom revocation checker; "
-                  + "REVOCATION_LIST_FOUND check will be ignored.");
+          PKIXRevocationChecker revocationChecker =
+              (PKIXRevocationChecker) certPathValidator.getRevocationChecker();
+          revocationChecker.setOptions(revocationOptions);
+          parameters.addCertPathChecker(revocationChecker);
+        } else {
+          parameters.setRevocationEnabled(false);
         }
 
         certPathValidator.validate(certPath, parameters);

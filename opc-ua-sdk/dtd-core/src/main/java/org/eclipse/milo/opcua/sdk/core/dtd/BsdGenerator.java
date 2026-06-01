@@ -36,7 +36,7 @@ public class BsdGenerator {
     marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
     try {
       marshaller.setProperty(
-          "com.sun.xml.bind.namespacePrefixMapper", new OpcUaNamespacePrefixMapper());
+          "org.glassfish.jaxb.namespacePrefixMapper", new OpcUaNamespacePrefixMapper());
     } catch (PropertyException e) {
       LOGGER.debug("NamespacePrefixMapper not supported", e);
     }
