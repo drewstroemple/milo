@@ -66,7 +66,7 @@ public class OpcUaCertificateRevocationChecker extends PKIXRevocationChecker {
       options.add(Option.SOFT_FAIL);
     }
 
-    CertPathValidator validator = CertPathValidator.getInstance("PKIX", "SUN");
+    CertPathValidator validator = CertPathValidator.getInstance("PKIX");
     checker = (PKIXRevocationChecker) validator.getRevocationChecker();
     checker.setOptions(options);
 

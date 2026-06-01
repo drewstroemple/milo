@@ -14,9 +14,9 @@ Mailing list: https://dev.eclipse.org/mailman/listinfo/milo-dev
 
 ### Building Milo
 
-**Using JDK 17**, run `mvn clean install` from the project root.
+**Using JDK 21**, run `mvn clean install` from the project root.
 
-To maintain compatibility with Java 17 it is recommended that you build using JDK 17, however the library is runtime compatible with versions 17 and later (e.g. JDK 21, JDK 24).
+To maintain compatibility with Java 21 it is recommended that you build using JDK 21, however the library is runtime compatible with versions 21 and later (e.g. JDK 24).
 
 ### Releases
 

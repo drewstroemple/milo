@@ -194,7 +194,7 @@ public class CertificateValidationUtil {
     if (!anchorIsEndEntity) {
       // anchorCert is an issuer; validate the rest of the certPath
       try {
-        CertPathValidator certPathValidator = CertPathValidator.getInstance("PKIX", "SUN");
+        CertPathValidator certPathValidator = CertPathValidator.getInstance("PKIX");
 
         PKIXParameters parameters = new PKIXParameters(Set.of(trustAnchor));
 
